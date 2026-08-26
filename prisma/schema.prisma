@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+
+  qrCodes QrCode[]
+}
+
+model QrCode {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  title     String
+  targetUrl String
+  fgColor   String   @default("#000000")
+  bgColor   String   @default("#ffffff")
+  logoUrl   String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  scans Scan[]
+
+  @@index([userId])
+}
+
+model Scan {
+  id        String   @id @default(cuid())
+  scannedAt DateTime @default(now())
+
+  qrCodeId String
+  qrCode   QrCode @relation(fields: [qrCodeId], references: [id], onDelete: Cascade)
+
+  deviceType String?
+  browser    String?
+  os         String?
+
+  country String?
+  city    String?
+
+  @@index([qrCodeId, scannedAt])
+}
